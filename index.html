@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WATERWATCH CHALLENGE – Play, Save Water, Get Rewards!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Ambient Background Canvas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Global Top Arcade Bar (Visible on Home / Leaderboard / Admin) -->
+  <header class="top-bar" id="topBar">
+    <div class="brand-chip" id="brandHomeBtn" role="button" tabindex="0" title="Kembali ke Beranda">
+      <div class="brand-logo-wrap">
+        <!-- Custom WaterWatch Horizon SVG Logo -->
+        <svg class="brand-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="wwDropGrad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="55%" stop-color="#0284C7" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+          </defs>
+          <path d="M32 5C32 5 11 26.8 11 40.5C11 52.1 20.4 60 32 60C43.6 60 53 52.1 53 40.5C53 26.8 32 5 32 5Z" fill="url(#wwDropGrad)" stroke="#E0F2FE" stroke-width="2.5" />
+          <path d="M18 41C21.5 38 25.5 44 29.5 41C33.5 38 37.5 44 41.5 41C43.5 39.5 45 39.5 46.5 40.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M23 30C25.5 27.5 28.5 26 32 26C35.5 26 38.5 27.5 41 30" stroke="#A7F3D0" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M26.5 34.5C28 33 29.9 32 32 32C34.1 32 36 33 37.5 34.5" stroke="#E0F2FE" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="32" cy="39" r="2.5" fill="#FFFFFF" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-sub">WATERWATCH HORIZON</span>
+        <span class="brand-sdg">Smart Water Monitoring • SDG 6</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="nav-pill" id="navLeaderboardBtn" title="Lihat Papan Peringkat">
+        <span class="pill-icon">🏆</span>
+        <span class="pill-label">Leaderboard</span>
+      </button>
+      <button type="button" class="nav-pill" id="boothModeBtn" title="Mode Layar Besar Booth (Fullscreen)">
+        <span class="pill-icon">🖥️</span>
+        <span class="pill-label">Layar Besar</span>
+      </button>
+      <button type="button" class="nav-pill icon-only" id="soundToggleBtn" title="Suara Aktif/Mati" aria-label="Suara Aktif atau Mati">
+        <span class="pill-icon" id="soundIcon">🔊</span>
+      </button>
+      <button type="button" class="nav-pill admin-pill" id="navAdminBtn" title="Panel Panitia (Admin)">
+        <span class="pill-icon">🔒</span>
+        <span class="pill-label">Admin</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== 1. HALAMAN UTAMA ==================== -->
+    <section class="screen active" id="homeScreen" aria-labelledby="mainTitle">
+      <div class="home-grid">
+        <!-- Left Hero Panel -->
+        <div class="hero-card glass-panel">
+          <div class="sdg-badge-row">
+            <span class="sdg-chip">💧 SDG 6 • Clean Water &amp; Sanitation</span>
+            <span class="live-booth-chip" id="boothTicker">● BOOTH INTERAKTIF SIAP DIMAINKAN</span>
+          </div>
+
+          <div class="hero-title-block">
+            <div class="horizon-logo-inline">
+              <span class="horizon-dot"></span>
+              <span>WATERWATCH HORIZON PRESENTS</span>
+            </div>
+            <h1 id="mainTitle" class="arcade-title">
+              WATERWATCH<br />
+              <span class="title-highlight">CHALLENGE</span>
+            </h1>
+            <p class="hero-tagline">Play, Save Water, Get Rewards!</p>
+          </div>
+
+          <!-- River Environment Illustration Banner -->
+          <div class="river-illustration" aria-hidden="true">
+            <svg viewBox="0 0 640 190" class="river-svg" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E0F7FA" />
+                  <stop offset="100%" stop-color="#BAE6FD" />
+                </linearGradient>
+                <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0EA5E9" />
+                  <stop offset="50%" stop-color="#06B6D4" />
+                  <stop offset="100%" stop-color="#0284C7" />
+                </linearGradient>
+                <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#34D399" />
+                  <stop offset="100%" stop-color="#059669" />
+                </linearGradient>
+              </defs>
+              <!-- Sky & Sun -->
+              <rect width="640" height="190" rx="20" fill="url(#skyGrad)" />
+              <circle cx="560" cy="42" r="24" fill="#FDE047" opacity="0.9" />
+              <circle cx="560" cy="42" r="34" fill="#FEF08A" opacity="0.35" />
+              <!-- Green Hills & Trees -->
+              <path d="M0 105 Q110 62 240 96 T500 84 T640 102 L640 135 L0 135 Z" fill="url(#hillGrad)" />
+              <circle cx="65" cy="78" r="20" fill="#10B981" />
+              <circle cx="90" cy="84" r="16" fill="#059669" />
+              <circle cx="430" cy="72" r="18" fill="#10B981" />
+              <circle cx="452" cy="78" r="14" fill="#059669" />
+              <!-- River -->
+              <path d="M0 108 Q160 95 320 112 T640 105 L640 190 L0 190 Z" fill="url(#waterGrad)" />
+              <path d="M30 134 Q90 126 150 134 T270 134" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.65" />
+              <path d="M360 154 Q420 146 480 154 T600 154" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6" />
+              <!-- Smart WaterWatch Buoy -->
+              <g class="svg-float-slow">
+                <rect x="298" y="96" width="44" height="22" rx="10" fill="#F8FAFC" stroke="#0284C7" stroke-width="2.5" />
+                <rect x="315" y="75" width="10" height="22" rx="4" fill="#0F172A" />
+                <circle cx="320" cy="71" r="6" fill="#22C55E" />
+                <circle cx="320" cy="71" r="12" stroke="#4ADE80" stroke-width="2" fill="none" opacity="0.7" />
+              </g>
+              <!-- Cute Fish -->
+              <g class="svg-swim">
+                <ellipse cx="145" cy="158" rx="18" ry="10" fill="#FB923C" />
+                <polygon points="124,158 112,149 112,167" fill="#F97316" />
+                <circle cx="154" cy="155" r="2.5" fill="#0F172A" />
+                <ellipse cx="485" cy="136" rx="15" ry="8" fill="#FACC15" />
+                <polygon points="503,136 513,128 513,144" fill="#EAB308" />
+                <circle cx="477" cy="134" r="2.2" fill="#0F172A" />
+              </g>
+              <!-- Floating Trash Examples -->
+              <g class="svg-bob">
+                <rect x="220" y="132" width="22" height="12" rx="4" transform="rotate(-14 220 132)" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2" />
+                <path d="M552 146 L572 142 L576 164 L548 164 Z" fill="#F1F5F9" stroke="#64748B" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Quick Participant & Play CTA -->
+          <div class="play-setup-box">
+            <div class="player-input-wrap">
+              <label for="playerNameInput" class="input-label">Nama / No. Peserta <span class="optional-tag">(Opsional)</span></label>
+              <div class="input-group">
+                <span class="input-prefix">👤</span>
+                <input
+                  type="text"
+                  id="playerNameInput"
+                  class="arcade-input"
+                  maxlength="22"
+                  placeholder="Otomatis: Pengunjung #001"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <button type="button" id="startGameBtn" class="btn-arcade-primary pulse-glow">
+              <span class="btn-play-icon">▶</span>
+              <span>MULAI BERMAIN</span>
+            </button>
+          </div>
+
+          <!-- Key Mission Info Pills -->
+          <div class="info-stats-row">
+            <div class="info-stat-card">
+              <span class="stat-emoji">⏱️</span>
+              <div>
+                <span class="stat-label">Durasi Permainan</span>
+                <strong class="stat-val" id="homeDurationInfo">15 Detik</strong>
+              </div>
+            </div>
+            <div class="info-stat-card highlight-snack">
+              <span class="stat-emoji">🍿</span>
+              <div>
+                <span class="stat-label">Target Skor Hadiah</span>
+                <strong class="stat-val" id="homeTargetInfo">100 Poin</strong>
+              </div>
+            </div>
+            <div class="info-stat-card">
+              <span class="stat-emoji">🎁</span>
+              <div>
+                <span class="stat-label">Hadiah Booth</span>
+                <strong class="stat-val">Snack Gratis!</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Guide & Mini Leaderboard Panel -->
+        <div class="side-column">
+          <!-- Panduan Singkat Cara Bermain -->
+          <div class="guide-card glass-panel">
+            <div class="panel-header">
+              <h2>📖 Panduan Singkat Cara Bermain</h2>
+              <span class="badge-easy">Mudah &amp; Seru!</span>
+            </div>
+            <p class="guide-desc">
+              Ketuk atau klik <strong>sampah di sungai</strong> untuk membersihkannya sebelum waktu habis.
+              <strong>Jangan sentuh</strong> ikan, tanaman air, atau sensor WaterWatch!
+            </p>
+
+            <div class="point-legend-grid">
+              <div class="legend-item plus-10">
+                <div class="legend-icon">🛍️</div>
+                <div class="legend-info">
+                  <strong>Sampah Plastik</strong>
+                  <span>Kantong / bungkus</span>
+                </div>
+                <span class="point-badge good">+10</span>
+              </div>
+              <div class="legend-item plus-15">
+                <div class="legend-icon">🧴</div>
+                <div class="legend-info">
+                  <strong>Botol Plastik</strong>
+                  <span>Botol minuman</span>
+                </div>
+                <span class="point-badge good">+15</span>
+              </div>
+              <div class="legend-item plus-20">
+                <div class="legend-icon">🛞</div>
+                <div class="legend-info">
+                  <strong>Sampah Besar</strong>
+                  <span>Ban / jerigen / kaleng</span>
+                </div>
+                <span class="point-badge jackpot">+20</span>
+              </div>
+              <div class="legend-item plus-5">
+                <div class="legend-icon">🍌</div>
+                <div class="legend-info">
+                  <strong>Sampah Organik</strong>
+                  <span>Sisa makanan / daun</span>
+                </div>
+                <span class="point-badge mild">+5</span>
+              </div>
+              <div class="legend-item minus-10 full-span">
+                <div class="legend-icon">🐟🪷</div>
+                <div class="legend-info">
+                  <strong>Jangan Diambil! (Ikan, Teratai, Penyu &amp; Sensor)</strong>
+                  <span>Jaga ekosistem sungai &amp; alat monitoring tetap aman</span>
+                </div>
+                <span class="point-badge bad">-10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top 3 Booth Preview -->
+          <div class="mini-lb-card glass-panel">
+            <div class="panel-header">
+              <h2>🏅 Skor Tertinggi Hari Ini</h2>
+              <button type="button" class="text-link-btn" id="openLbFromHomeBtn">Lihat Semua →</button>
+            </div>
+            <div id="homeMiniLeaderboard" class="mini-lb-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HALAMAN PERMAINAN (2D CANVAS) ==================== -->
+    <section class="screen" id="gameScreen" aria-label="Area Permainan WaterWatch Challenge">
+      <div class="game-layout">
+        <!-- Top Arcade HUD -->
+        <div class="game-hud glass-panel">
+          <div class="hud-block hud-player">
+            <span class="hud-label">PEMAIN</span>
+            <strong class="hud-value" id="hudPlayerName">Pengunjung #001</strong>
+            <span class="hud-wave-badge" id="hudDifficultyBadge">Gelombang 1 • Arus Tenang</span>
+          </div>
+
+          <div class="hud-block hud-score-box">
+            <div class="hud-score-top">
+              <span class="hud-label">SKOR SAAT INI</span>
+              <span class="hud-target-tag">Target: <strong id="hudTargetScore">100</strong></span>
+            </div>
+            <div class="hud-score-row">
+              <strong class="hud-score-num" id="hudScore">0</strong>
+              <span class="hud-status-pill" id="hudSnackStatus">Kumpulkan Poin!</span>
+            </div>
+            <div class="target-progress-track" aria-label="Progres menuju target skor">
+              <div class="target-progress-fill" id="hudProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="hud-block hud-timer-box" id="hudTimerBox">
+            <span class="hud-label">SISA WAKTU</span>
+            <strong class="hud-timer-num" id="hudTimer">15</strong>
+            <span class="hud-unit">DETIK</span>
+          </div>
+
+          <div class="hud-controls">
+            <button type="button" class="hud-btn" id="gameSoundBtn" title="Toggle Suara">🔊</button>
+            <button type="button" class="hud-btn danger" id="quitGameBtn" title="Akhiri Sesi">✕</button>
+          </div>
+        </div>
+
+        <!-- River Cleanliness / WaterWatch Sensor Bar -->
+        <div class="sensor-strip">
+          <div class="sensor-metric">
+            <span class="sensor-dot"></span>
+            <span>WaterWatch Sensor WQI (Kualitas Air): <strong id="hudWqiValue">68%</strong></span>
+          </div>
+          <div class="wqi-bar-track">
+            <div class="wqi-bar-fill" id="hudWqiBar" style="width: 68%;"></div>
+          </div>
+          <div class="combo-pill" id="hudComboPill">🔥 Combo x1</div>
+        </div>
+
+        <!-- Interactive 2D Canvas Stage -->
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="gameCanvas"></canvas>
+
+          <!-- Countdown / End Overlay inside Stage -->
+          <div class="stage-overlay hidden" id="stageOverlay">
+            <div class="overlay-badge" id="stageOverlayText">3</div>
+            <p class="overlay-sub" id="stageOverlaySub">Bersiap bersihkan sungai!</p>
+          </div>
+
+          <!-- Red Penalty Flash -->
+          <div class="penalty-flash" id="penaltyFlash"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HALAMAN HASIL & HADIAH ==================== -->
+    <section class="screen" id="resultScreen" aria-labelledby="resultHeadline">
+      <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+      <div class="result-wrapper">
+        <div class="result-card glass-panel" id="resultCard">
+          <div class="result-icon-ring" id="resultIconRing">🏆</div>
+
+          <h2 id="resultHeadline" class="result-headline">SELAMAT!</h2>
+          <p class="result-subheadline" id="resultSubheadline">ANDA BERHAK MENDAPATKAN SNACK</p>
+
+          <!-- Score Comparison Grid -->
+          <div class="result-metrics-grid">
+            <div class="result-metric">
+              <span>Skor Akhir Anda</span>
+              <strong id="resultFinalScore">125</strong>
+            </div>
+            <div class="result-metric">
+              <span>Target Skor</span>
+              <strong id="resultTargetScore">100</strong>
+            </div>
+            <div class="result-metric" id="resultDeltaCard">
+              <span id="resultDeltaLabel">Status Hadiah</span>
+              <strong id="resultDeltaValue">BERHASIL</strong>
+            </div>
+          </div>
+
+          <!-- Reward Verification Ticket (Shown only when BERHASIL) -->
+          <div class="reward-ticket hidden" id="rewardTicketBox">
+            <div class="ticket-header">
+              <span>🎟️ KODE VERIFIKASI HADIAH SNACK</span>
+              <span class="ticket-status">SIAP DIKLAIM</span>
+            </div>
+            <div class="ticket-code-row">
+              <code id="rewardCodeDisplay">WWH-0000-0000</code>
+              <button type="button" class="btn-copy-code" id="copyRewardCodeBtn">Salin</button>
+            </div>
+            <p class="ticket-note">
+              Tunjukkan kode ini kepada panitia di booth <strong>WaterWatch Horizon</strong> untuk verifikasi dan pengambilan snack.
+            </p>
+          </div>
+
+          <!-- Encouragement Box (Shown only when BELUM BERHASIL) -->
+          <div class="retry-info-box hidden" id="retryInfoBox">
+            <p id="retryShortfallText">Anda kurang 15 poin lagi untuk mencapai target.</p>
+            <p class="retry-tip">💡 Tips: Utamakan sampah besar (+20) dan botol plastik (+15), serta hindari ikan dan tanaman air (-10)!</p>
+          </div>
+
+          <!-- Session Breakdown -->
+          <div class="session-breakdown" id="sessionBreakdown">
+            <!-- Filled dynamically -->
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="result-actions">
+            <button type="button" class="btn-arcade-primary" id="nextVisitorBtn">
+              🔄 Siap Untuk Pengunjung Berikutnya
+            </button>
+            <button type="button" class="btn-arcade-secondary" id="playAgainSameBtn">
+              ▶ Main Lagi
+            </button>
+            <button type="button" class="btn-arcade-outline" id="resultToHomeBtn">
+              🏠 Halaman Utama
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HALAMAN LEADERBOARD ==================== -->
+    <section class="screen" id="leaderboardScreen" aria-labelledby="lbTitle">
+      <div class="page-panel glass-panel">
+        <div class="page-header">
+          <div>
+            <span class="section-eyebrow">WATERWATCH CHALLENGE</span>
+            <h2 id="lbTitle">🏆 Papan Peringkat &amp; Riwayat Permainan</h2>
+          </div>
+          <div class="header-btns">
+            <button type="button" class="btn-arcade-secondary" id="lbBackHomeBtn">🏠 Kembali</button>
+          </div>
+        </div>
+
+        <div class="lb-tabs">
+          <button type="button" class="tab-btn active" data-lb-tab="top">🥇 Skor Tertinggi</button>
+          <button type="button" class="tab-btn" data-lb-tab="history">🕒 Riwayat Terbaru</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="arcade-table" id="leaderboardTable">
+            <thead>
+              <tr>
+                <th>Peringkat</th>
+                <th>Nama / No. Peserta</th>
+                <th>Skor</th>
+                <th>Target</th>
+                <th>Durasi</th>
+                <th>Waktu Bermain</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ADMIN PANEL ==================== -->
+    <section class="screen" id="adminScreen" aria-labelledby="adminTitle">
+      <!-- Admin PIN Gate -->
+      <div class="admin-gate glass-panel" id="adminGate">
+        <div class="gate-icon">🔐</div>
+        <h2 id="adminTitle">Panel Panitia Booth (Admin)</h2>
+        <p class="gate-desc">Masukkan PIN panitia untuk mengelola target skor, durasi, statistik booth, dan verifikasi hadiah snack.</p>
+        <form id="adminLoginForm" class="pin-form">
+          <input
+            type="password"
+            id="adminPinInput"
+            class="arcade-input pin-input"
+            placeholder="Masukkan PIN (Default: 1234)"
+            inputmode="numeric"
+            maxlength="12"
+            required
+          />
+          <button type="submit" class="btn-arcade-primary">Buka Admin Panel</button>
+        </form>
+        <p class="pin-error hidden" id="adminPinError">PIN salah. Silakan coba lagi.</p>
+        <button type="button" class="btn-arcade-outline" id="adminCancelBtn">← Kembali ke Halaman Utama</button>
+      </div>
+
+      <!-- Admin Dashboard Content -->
+      <div class="admin-dashboard hidden" id="adminDashboard">
+        <div class="page-panel glass-panel">
+          <div class="page-header">
+            <div>
+              <span class="section-eyebrow">PANEL KONTROL PANITIA</span>
+              <h2>⚙️ Pengaturan &amp; Verifikasi Booth WaterWatch</h2>
+            </div>
+            <div class="header-btns">
+              <button type="button" class="btn-arcade-outline" id="adminLockBtn">🔒 Kunci Panel</button>
+              <button type="button" class="btn-arcade-secondary" id="adminBackHomeBtn">🏠 Ke Beranda</button>
+            </div>
+          </div>
+
+          <!-- KPI Stats Cards -->
+          <div class="admin-kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Pengunjung Bermain</span>
+              <strong class="kpi-value" id="admTotalPlayers">0</strong>
+            </div>
+            <div class="kpi-card kpi-win">
+              <span class="kpi-label">Berhasil (Dapat Snack)</span>
+              <strong class="kpi-value" id="admWinCount">0</strong>
+            </div>
+            <div class="kpi-card kpi-lose">
+              <span class="kpi-label">Belum Berhasil</span>
+              <strong class="kpi-value" id="admLoseCount">0</strong>
+            </div>
+            <div class="kpi-card kpi-rate">
+              <span class="kpi-label">Persentase Keberhasilan</span>
+              <strong class="kpi-value" id="admWinRate">0%</strong>
+            </div>
+          </div>
+
+          <!-- Settings + Verification Split -->
+          <div class="admin-two-col">
+            <!-- Game Settings Form -->
+            <div class="admin-box">
+              <h3>🎛️ Pengaturan Permainan</h3>
+              <form id="adminSettingsForm" class="settings-form">
+                <div class="form-field">
+                  <label for="settingTargetScore">Target Skor Hadiah (Poin)</label>
+                  <input type="number" id="settingTargetScore" class="arcade-input" min="10" max="2000" step="5" required />
+                </div>
+                <div class="form-field">
+                  <label for="settingDuration">Durasi Permainan (Detik)</label>
+                  <input type="number" id="settingDuration" class="arcade-input" min="15" max="300" step="5" required />
+                </div>
+                <div class="form-field">
+                  <label for="settingPin">Ganti PIN Admin</label>
+                  <input type="password" id="settingPin" class="arcade-input" minlength="4" maxlength="12" placeholder="Biarkan kosong jika tidak diubah" />
+                </div>
+                <div class="settings-actions">
+                  <button type="submit" class="btn-arcade-primary">💾 Simpan Pengaturan</button>
+                  <span class="save-toast hidden" id="settingsSavedMsg">✔ Pengaturan tersimpan!</span>
+                </div>
+              </form>
+
+              <div class="danger-zone">
+                <h4>⚠️ Manajemen Data</h4>
+                <p>Hapus seluruh riwayat skor, leaderboard, dan kode verifikasi untuk memulai sesi pameran baru.</p>
+                <button type="button" class="btn-danger" id="adminResetDataBtn">🗑️ Atur Ulang Data Permainan</button>
+              </div>
+            </div>
+
+            <!-- Reward Code Verification List -->
+            <div class="admin-box">
+              <div class="box-header-row">
+                <h3>🎟️ Verifikasi Kode Hadiah Snack</h3>
+                <input type="text" id="verifySearchInput" class="arcade-input compact-input" placeholder="Cari kode / nama..." />
+              </div>
+              <div class="verify-list" id="adminVerifyList">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Score History Table -->
+          <div class="admin-box mt-20">
+            <h3>📋 Riwayat Skor Lengkap</h3>
+            <div class="table-scroll">
+              <table class="arcade-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Peserta</th>
+                    <th>Skor</th>
+                    <th>Target</th>
+                    <th>Durasi</th>
+                    <th>Status</th>
+                    <th>Kode Hadiah</th>
+                  </tr>
+                </thead>
+                <tbody id="adminHistoryBody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal for Reset Data -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card glass-panel">
+      <h3 id="confirmTitle">Atur Ulang Semua Data?</h3>
+      <p id="confirmDesc">Semua riwayat skor, leaderboard, statistik pengunjung, dan kode hadiah akan dihapus permanen.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-arcade-outline" id="confirmCancelBtn">Batal</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">Ya, Hapus Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="storage.js"></script>
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
